@@ -168,20 +168,27 @@ class Set:
             s.points = intersect_clip(b, a)
             return s
 
-        i = 0
-        j = 0
-        while i < len(self.points) and j < len(B.points):
-            s0, e0    = self.points[i], self.points[i + 1]
-            s1, e1    = B.points[j], B.points[j + 1]
-            max_start = max(s0, s1)
-            min_end   = min(e0, e1)
-            if max_start < min_end:
-                s.points += [max_start, min_end]
+        # Walk both lists, keeping the overlap of the current two intervals
+        # and moving past whichever ends first.
+        out = []
+        i = j = 0
+        na, nb = len(a), len(b)
+        while i < na and j < nb:
+            s0, e0 = a[i], a[i + 1]
+            s1, e1 = b[j], b[j + 1]
+            start  = s0 if s0 > s1 else s1
             if e0 <= e1:
+                if start < e0:
+                    out += (start, e0)
                 i += 2
-            if e1 <= e0:
+                if e0 == e1:
+                    j += 2
+            else:
+                if start < e1:
+                    out += (start, e1)
                 j += 2
 
+        s.points = out
         return s
 
     def __invert__(self):
