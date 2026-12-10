@@ -182,7 +182,6 @@ class TestSet(unittest.TestCase):
             Set([0,  10,
                  30, 20])
 
-    @unittest.expectedFailure
     def test_insert_nan(self):
         nan = math.nan
         for p0, p1 in ((nan, 1), (0, nan), (nan, nan),

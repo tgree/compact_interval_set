@@ -3,8 +3,8 @@ import math
 import bisect
 
 
-def reversed_interval_error(p0, p1):
-    return ValueError('Interval [%r, %r) has start after end' % (p0, p1))
+def invalid_interval_error(p0, p1):
+    return ValueError('Interval [%r, %r) needs start <= end' % (p0, p1))
 
 
 # __or__ uses union_merge() when one operand has more than this many times as
@@ -109,10 +109,10 @@ class Set:
         self.points = out = []
         it = iter(points)
         for p0, p1 in sorted(zip(it, it)):
-            if p0 >= p1:
+            if not p0 < p1:
                 if p0 == p1:
                     continue
-                raise reversed_interval_error(p0, p1)
+                raise invalid_interval_error(p0, p1)
             if out and p0 <= out[-1]:
                 if p1 > out[-1]:
                     out[-1] = p1
@@ -219,10 +219,10 @@ class Set:
         return self & ~B
 
     def insert(self, p0, p1):
-        if p0 >= p1:
+        if not p0 < p1:
             if p0 == p1:
                 return
-            raise reversed_interval_error(p0, p1)
+            raise invalid_interval_error(p0, p1)
 
         i0 = bisect.bisect_left(self.points, p0)
         i1 = bisect.bisect_right(self.points, p1)
