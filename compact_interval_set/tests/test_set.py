@@ -4,6 +4,46 @@ import unittest
 from .. import Set
 
 
+def random_points(rng, n, hi):
+    '''
+    Returns a flat list of n random intervals with integer endpoints in
+    [0, hi], in no particular order.  Intervals may overlap, touch or be
+    empty, but are never reversed.
+    '''
+    points = []
+    for _ in range(n):
+        p0 = rng.randint(0, hi)
+        p1 = rng.randint(p0, hi)
+        points += [p0, p1]
+    return points
+
+
+def covered(points):
+    '''
+    Returns the set of integers covered by the [p0, p1) intervals in a flat
+    points list.  For integer endpoints this is a brute-force model of a Set.
+    '''
+    ints = set()
+    for i in range(0, len(points), 2):
+        ints.update(range(points[i], points[i + 1]))
+    return ints
+
+
+def canonical(ints):
+    '''
+    Returns the flat points list that a Set holding exactly the integers in
+    ints should have: one [start, end) interval per run of consecutive
+    integers.
+    '''
+    points = []
+    for v in sorted(ints):
+        if points and points[-1] == v:
+            points[-1] = v + 1
+        else:
+            points += [v, v + 1]
+    return points
+
+
 class TestSet(unittest.TestCase):
     def test_insert(self):
         s = Set()
