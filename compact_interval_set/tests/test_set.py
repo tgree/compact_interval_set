@@ -1,4 +1,5 @@
 import math
+import random
 import unittest
 
 from .. import Set
@@ -179,6 +180,69 @@ class TestSet(unittest.TestCase):
         with self.assertRaises(ValueError):
             Set([0,  10,
                  30, 20])
+
+    def test_constructor_random(self):
+        rng = random.Random(1)
+        for _ in range(1000):
+            points = random_points(rng, rng.randint(0, 8),
+                                   rng.choice((10, 30, 100)))
+            self.assertEqual(Set(points).points, canonical(covered(points)),
+                             msg=points)
+
+    def test_constructor_copy(self):
+        A = Set([0,  10,
+                 20, 30])
+        B = Set(A)
+        self.assertEqual(B, A)
+        self.assertIsNot(B.points, A.points)
+        B.insert(40, 50)
+        self.assertEqual(A.points, [0, 10, 20, 30])
+
+    def test_union(self):
+        s = Set([0, 2,
+                 4, 6,
+                 8, 10]) | Set([1, 5,
+                                6, 9])
+        self.assertEqual(s.points, [0, 10])
+
+        s = Set([0, 1,
+                 4, 5]) | Set([2, 3,
+                               6, 7])
+        self.assertEqual(s.points, [0, 1, 2, 3, 4, 5, 6, 7])
+
+        self.assertEqual((Set([0, 1]) | Set([1, 2])).points, [0, 2])
+        self.assertEqual((Set([0, 10]) | Set([0, 5])).points, [0, 10])
+        self.assertEqual((Set([0, 5]) | Set([0, 10])).points, [0, 10])
+
+        s = Set([-math.inf, 0]) | Set([0, math.inf])
+        self.assertEqual(s.points, [-math.inf, math.inf])
+
+        s = Set([-math.inf, 0,
+                 10,        math.inf]) | Set([5, 6])
+        self.assertEqual(s.points, [-math.inf, 0, 5, 6, 10, math.inf])
+
+        A = Set([0,  10,
+                 20, 30])
+        B = Set([5,  25])
+        s = A | B
+        self.assertEqual(s.points, [0, 30])
+        self.assertEqual(A.points, [0, 10, 20, 30])
+        self.assertEqual(B.points, [5, 25])
+        self.assertEqual(A | Set(), A)
+        self.assertEqual(Set() | A, A)
+        self.assertEqual(A | A, A)
+
+    def test_union_random(self):
+        rng = random.Random(2)
+        for _ in range(1000):
+            hi = rng.choice((10, 30, 100))
+            a  = random_points(rng, rng.randint(0, 8), hi)
+            b  = random_points(rng, rng.randint(0, 8), hi)
+            expected = canonical(covered(a) | covered(b))
+            self.assertEqual((Set(a) | Set(b)).points, expected,
+                             msg=(a, b))
+            self.assertEqual((Set(b) | Set(a)).points, expected,
+                             msg=(a, b))
 
     def test_complement(self):
         s0 = Set()
