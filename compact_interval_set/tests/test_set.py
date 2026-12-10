@@ -203,6 +203,14 @@ class TestSet(unittest.TestCase):
             with self.assertRaises(ValueError):
                 Set.from_intervals(points)
 
+    def test_constructor(self):
+        # Set(points) takes the list over as it is.
+        points = [0, 10, 20, 30]
+        s = Set(points)
+        self.assertIs(s.points, points)
+        self.assertEqual(Set().points, [])
+        self.assertIsNot(Set().points, Set().points)
+
     def test_from_interval(self):
         inf = math.inf
         for p0, p1 in ((0, 10), (-inf, 0), (5, inf), (-inf, inf), (0.5, 0.75)):

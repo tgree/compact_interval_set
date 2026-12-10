@@ -117,27 +117,15 @@ class Set:
         A & B   - the intersection of A and B; all elements in both A and B
         A - B   - the difference of A and B; all elements in A but not B
         ~A      - the complement of A; all elements not in A
-    '''
-    def __init__(self, points=()):
-        if isinstance(points, Set):
-            self.points = points.points.copy()
-            return
 
-        if len(points) % 2:
-            raise ValueError('Set needs an even number of points, got %d' %
-                             len(points))
-        self.points = out = []
-        it = iter(points)
-        for p0, p1 in sorted(zip(it, it)):
-            if not p0 < p1:
-                if p0 == p1:
-                    continue
-                raise invalid_interval_error(p0, p1)
-            if out and p0 <= out[-1]:
-                if p1 > out[-1]:
-                    out[-1] = p1
-            else:
-                out += (p0, p1)
+    A Set keeps its intervals in points, a flat sorted list of their start
+    and end points, in which each interval is non-empty and apart from the
+    next.  Set(points) takes over such a list as it is, without checking or
+    copying it; the from_*() builders make Sets from other input, and
+    copy() copies one.
+    '''
+    def __init__(self, points=None):
+        self.points = [] if points is None else points
 
     @staticmethod
     def from_interval(p0, p1):
@@ -159,14 +147,29 @@ class Set:
         empty.  Raises ValueError for an odd number of points, or a reversed
         or NaN interval.  Takes O(n log n) time.
         '''
-        return Set(points)
+        if len(points) % 2:
+            raise ValueError('Set needs an even number of points, got %d' %
+                             len(points))
+        out = []
+        it = iter(points)
+        for p0, p1 in sorted(zip(it, it)):
+            if not p0 < p1:
+                if p0 == p1:
+                    continue
+                raise invalid_interval_error(p0, p1)
+            if out and p0 <= out[-1]:
+                if p1 > out[-1]:
+                    out[-1] = p1
+            else:
+                out += (p0, p1)
+        return Set(out)
 
     @staticmethod
     def from_sorted_intervals(points):
         '''
         Returns a Set holding points, a flat list of [start, end) pairs
         already in a Set's form: sorted, each interval non-empty and apart
-        from the next.
+        from the next.  The Set takes over the list, as Set(points) does.
         '''
         return Set(points)
 
@@ -175,7 +178,7 @@ class Set:
         Returns a copy of the Set, as a plain Set.  A subclass that holds
         more than the points should override this.
         '''
-        return Set(self)
+        return Set(self.points.copy())
 
     def __repr__(self):
         return 'Set(%s)' % self.points
