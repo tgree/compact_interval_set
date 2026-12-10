@@ -207,7 +207,7 @@ class Set:
         a, b = self.points, B.points
         n, m = len(a), len(b)
         if n <= UNION_MERGE_RATIO * m and m <= UNION_MERGE_RATIO * n:
-            return Set(a + b)
+            return Set.from_intervals(a + b)
 
         r = Set()
         r.points = union_merge(a, b)
