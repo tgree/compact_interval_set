@@ -27,10 +27,19 @@ class Set:
             self.points = points.points.copy()
             return
 
-        self.points = []
         assert len(points) % 2 == 0
-        for i in range(0, len(points), 2):
-            self.insert(points[i], points[i + 1])
+        self.points = out = []
+        it = iter(points)
+        for p0, p1 in sorted(zip(it, it)):
+            if p0 >= p1:
+                if p0 == p1:
+                    continue
+                raise reversed_interval_error(p0, p1)
+            if out and p0 <= out[-1]:
+                if p1 > out[-1]:
+                    out[-1] = p1
+            else:
+                out += (p0, p1)
 
     def __repr__(self):
         return 'Set(%s)' % self.points
