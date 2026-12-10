@@ -3,6 +3,10 @@ import math
 import bisect
 
 
+def reversed_interval_error(p0, p1):
+    return ValueError('Interval [%r, %r) has start after end' % (p0, p1))
+
+
 class Set:
     '''
     Class containing points defined by [start, end) intervals.  Like any set, a
@@ -94,8 +98,7 @@ class Set:
         if p0 >= p1:
             if p0 == p1:
                 return
-            raise ValueError('Interval [%r, %r) has start after end' %
-                             (p0, p1))
+            raise reversed_interval_error(p0, p1)
 
         i0 = bisect.bisect_left(self.points, p0)
         i1 = bisect.bisect_right(self.points, p1)
