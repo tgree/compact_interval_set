@@ -78,6 +78,72 @@ class TestSet(unittest.TestCase):
                  5,         10])
         self.assertEqual(s.points, [-math.inf, math.inf])
 
+    @unittest.expectedFailure
+    def test_insert_empty(self):
+        s = Set()
+        s.insert(5, 5)
+        self.assertEqual(s.points, [])
+        self.assertEqual(len(s), 0)
+        self.assertEqual(s, Set())
+
+        s.insert(-math.inf, -math.inf)
+        s.insert(math.inf, math.inf)
+        self.assertEqual(s.points, [])
+
+        for p in (-5, 0, 5, 10, 15, 20, 30, 35):
+            s = Set([0,  10,
+                     20, 30])
+            s.insert(p, p)
+            self.assertEqual(s.points, [0, 10, 20, 30])
+
+    @unittest.expectedFailure
+    def test_constructor_empty(self):
+        self.assertEqual(Set([5, 5]).points, [])
+        self.assertEqual(Set([5, 5]), Set())
+
+        s = Set([0,  10,
+                 20, 20])
+        self.assertEqual(s.points, [0, 10])
+
+        s = Set([5, 5,
+                 1, 2])
+        self.assertEqual(s.points, [1, 2])
+
+    @unittest.expectedFailure
+    def test_union_empty(self):
+        s = Set([5, 5]) | Set([1, 2])
+        self.assertEqual(s.points, [1, 2])
+
+        s = Set([1, 2]) | Set([5, 5])
+        self.assertEqual(s.points, [1, 2])
+
+        s = Set([5, 5]) | Set([5, 5])
+        self.assertEqual(s.points, [])
+
+    @unittest.expectedFailure
+    def test_insert_reversed(self):
+        s = Set()
+        with self.assertRaises(ValueError):
+            s.insert(10, 5)
+        self.assertEqual(s.points, [])
+
+        s = Set([0, 20])
+        with self.assertRaises(ValueError):
+            s.insert(10, 5)
+        self.assertEqual(s.points, [0, 20])
+
+        s = Set([0, 20])
+        with self.assertRaises(ValueError):
+            s.insert(math.inf, -math.inf)
+        self.assertEqual(s.points, [0, 20])
+
+        with self.assertRaises(ValueError):
+            Set([10, 5])
+
+        with self.assertRaises(ValueError):
+            Set([0,  10,
+                 30, 20])
+
     def test_complement(self):
         s0 = Set()
         s1 = Set([-math.inf, math.inf])
