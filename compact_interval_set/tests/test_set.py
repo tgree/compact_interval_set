@@ -566,6 +566,37 @@ class TestSet(unittest.TestCase):
                        [-math.inf, 0, 10, 20, 30, math.inf]):
             self.assertNotIn(math.nan, Set(points), msg=points)
 
+    def test_covers(self):
+        inf = math.inf
+        s = Set([-inf, 0,
+                 10,   20,
+                 30,   inf])
+        for p0, p1 in ((-inf, 0), (-inf, -inf), (-5, 0), (10, 20), (12, 15),
+                       (10, 11), (30, inf), (40, inf), (inf, inf), (5, 5),
+                       (15, 15), (35, 36)):
+            self.assertTrue(s.covers(p0, p1), msg=(p0, p1))
+        for p0, p1 in ((-inf, 1), (-1, 10), (0, 1), (5, 15), (9, 11),
+                       (15, 21), (20, 30), (25, 35), (-inf, inf)):
+            self.assertFalse(s.covers(p0, p1), msg=(p0, p1))
+        self.assertTrue(Set().covers(5, 5))
+        self.assertFalse(Set().covers(0, 1))
+        self.assertTrue(Set([-inf, inf]).covers(-inf, inf))
+        with self.assertRaises(ValueError):
+            s.covers(20, 10)
+        with self.assertRaises(ValueError):
+            s.covers(math.nan, 1)
+
+    def test_covers_random(self):
+        rng = random.Random(5)
+        for _ in range(1000):
+            points = random_points(rng, rng.randint(0, 6), 30)
+            s      = Set(points)
+            ints   = covered(points)
+            p0     = rng.randint(0, 31)
+            p1     = rng.randint(p0, 31)
+            self.assertEqual(s.covers(p0, p1),
+                             set(range(p0, p1)) <= ints, msg=(points, p0, p1))
+
     def test_iter(self):
         s1 = Set([-math.inf, -10,
                   0,         10,

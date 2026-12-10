@@ -238,6 +238,21 @@ class Set:
 
         return self & ~B
 
+    def covers(self, p0, p1):
+        '''
+        Returns True if every point of the interval [p0, p1) is in the Set,
+        which an empty interval always is.  Takes O(log N) time.
+        '''
+        if not p0 < p1:
+            if p0 == p1:
+                return True
+            raise invalid_interval_error(p0, p1)
+
+        # p0 must be inside an interval (an odd index), which must reach p1.
+        P = self.points
+        i = bisect.bisect_right(P, p0)
+        return i % 2 == 1 and P[i] >= p1
+
     def insert(self, p0, p1):
         if not p0 < p1:
             if p0 == p1:
