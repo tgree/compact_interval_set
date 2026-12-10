@@ -212,22 +212,17 @@ class Set:
         if n <= UNION_MERGE_RATIO * m and m <= UNION_MERGE_RATIO * n:
             return Set.from_intervals(a + b)
 
-        r = Set()
-        r.points = union_merge(a, b)
-        return r
+        return Set(union_merge(a, b))
 
     def __and__(self, B):
         if not isinstance(B, Set):
             return NotImplemented
 
-        s = Set()
         a, b = self.points, B.points
         if len(a) > INTERSECT_CLIP_RATIO * len(b):
-            s.points = intersect_clip(a, b)
-            return s
+            return Set(intersect_clip(a, b))
         if len(b) > INTERSECT_CLIP_RATIO * len(a):
-            s.points = intersect_clip(b, a)
-            return s
+            return Set(intersect_clip(b, a))
 
         # Walk both lists, keeping the overlap of the current two intervals
         # and moving past whichever ends first.
@@ -249,8 +244,7 @@ class Set:
                     out += (start, e1)
                 j += 2
 
-        s.points = out
-        return s
+        return Set(out)
 
     def __invert__(self):
         p = self.points
@@ -259,13 +253,12 @@ class Set:
 
         # The complement has the same points, with -inf and inf added at the
         # ends, or removed where they are already there.
-        s = Set()
-        s.points = out = p[1:] if p[0] == -math.inf else [-math.inf] + p
+        out = p[1:] if p[0] == -math.inf else [-math.inf] + p
         if out[-1] == math.inf:
             out.pop()
         else:
             out.append(math.inf)
-        return s
+        return Set(out)
 
     def __sub__(self, B):
         if not isinstance(B, Set):
@@ -273,9 +266,7 @@ class Set:
 
         # When B is the large one, clip against ~B without building it.
         if len(B.points) > INTERSECT_CLIP_RATIO * len(self.points):
-            s = Set()
-            s.points = intersect_clip(B.points, self.points, invert=True)
-            return s
+            return Set(intersect_clip(B.points, self.points, invert=True))
 
         return self & ~B
 
