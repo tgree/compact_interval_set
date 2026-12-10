@@ -129,8 +129,8 @@ class Set:
         return (self.points[2 * key], self.points[2 * key + 1])
 
     def __iter__(self):
-        for i in range(0, len(self.points), 2):
-            yield (self.points[i], self.points[i + 1])
+        it = iter(self.points)
+        return zip(it, it)
 
     def __contains__(self, v):
         if not self.points:
