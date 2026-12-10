@@ -19,11 +19,11 @@ class Set:
         ~A      - the complement of A; all elements not in A
     '''
     def __init__(self, points=()):
-        self.points = []
-
         if isinstance(points, Set):
-            points = points.points
+            self.points = points.points.copy()
+            return
 
+        self.points = []
         assert len(points) % 2 == 0
         for i in range(0, len(points), 2):
             self.insert(points[i], points[i + 1])
