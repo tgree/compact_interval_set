@@ -554,6 +554,15 @@ class TestSet(unittest.TestCase):
         self.assertIn(49, s3)
         self.assertNotIn(50, s3)
 
+    def test_contains_nan(self):
+        # bisect never finds NaN less than anything, so it always returns
+        # the end of the points list, which is outside every interval.
+        for points in ([],
+                       [0, 10],
+                       [-math.inf, math.inf],
+                       [-math.inf, 0, 10, 20, 30, math.inf]):
+            self.assertNotIn(math.nan, Set(points), msg=points)
+
     def test_iter(self):
         s1 = Set([-math.inf, -10,
                   0,         10,
