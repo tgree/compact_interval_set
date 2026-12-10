@@ -54,6 +54,37 @@ def union_merge(a, b):
     return out
 
 
+# & and - use intersect_clip() when one operand has more than this many times
+# as many intervals as the other; otherwise they walk both points lists.
+INTERSECT_CLIP_RATIO = 2
+
+
+def intersect_clip(a, b, invert=False):
+    '''
+    Returns the points list of A & B, or of ~A & B if invert is True, where a
+    and b are the sorted, coalesced points lists of A and B.  Each interval of
+    B is clipped against A with bisect, so the cost is O(m log n) plus the
+    size of the result, for m intervals in B and n in A: it wins when B is
+    much smaller than A.
+    '''
+    # bisect gives an odd index into a for a point inside A, and an even
+    # one for a point inside ~A.
+    inside = 0 if invert else 1
+    out = []
+    i = 0
+    for k in range(0, len(b), 2):
+        lo, hi = b[k], b[k + 1]
+        i = bisect.bisect_right(a, lo, i)
+        if i % 2 == inside:
+            out.append(lo)
+        j = bisect.bisect_left(a, hi, i)
+        out += a[i:j]
+        if j % 2 == inside:
+            out.append(hi)
+        i = j
+    return out
+
+
 class Set:
     '''
     Class containing points defined by [start, end) intervals.  Like any set, a
@@ -129,6 +160,14 @@ class Set:
             return NotImplemented
 
         s = Set()
+        a, b = self.points, B.points
+        if len(a) > INTERSECT_CLIP_RATIO * len(b):
+            s.points = intersect_clip(a, b)
+            return s
+        if len(b) > INTERSECT_CLIP_RATIO * len(a):
+            s.points = intersect_clip(b, a)
+            return s
+
         i = 0
         j = 0
         while i < len(self.points) and j < len(B.points):

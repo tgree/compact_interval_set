@@ -3,7 +3,7 @@ import random
 import unittest
 
 from .. import Set
-from ..compact_interval_set import union_merge
+from ..compact_interval_set import union_merge, intersect_clip
 
 
 def random_points(rng, n, hi):
@@ -262,11 +262,15 @@ class TestSet(unittest.TestCase):
     def assertIntersection(self, a, b, expected):
         '''
         Checks that the intersection of the points lists a and b is expected,
-        in both orders.
+        both through & and through intersect_clip(), in both orders.
         '''
         A, B = Set(a), Set(b)
         self.assertEqual((A & B).points, expected, msg=(a, b))
         self.assertEqual((B & A).points, expected, msg=(a, b))
+        self.assertEqual(intersect_clip(A.points, B.points), expected,
+                         msg=(a, b))
+        self.assertEqual(intersect_clip(B.points, A.points), expected,
+                         msg=(a, b))
 
     def assertDifference(self, a, b, expected):
         '''
