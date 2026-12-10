@@ -182,6 +182,20 @@ class TestSet(unittest.TestCase):
             Set([0,  10,
                  30, 20])
 
+    @unittest.expectedFailure
+    def test_insert_nan(self):
+        nan = math.nan
+        for p0, p1 in ((nan, 1), (0, nan), (nan, nan),
+                       (-math.inf, nan), (nan, math.inf)):
+            for points in ([], [0, 10]):
+                s = Set(points)
+                with self.assertRaises(ValueError):
+                    s.insert(p0, p1)
+                self.assertEqual(s.points, points)
+
+                with self.assertRaises(ValueError):
+                    Set(points + [p0, p1])
+
     def test_constructor_random(self):
         rng = random.Random(1)
         for _ in range(1000):
