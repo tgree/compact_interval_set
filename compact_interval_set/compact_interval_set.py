@@ -105,7 +105,9 @@ class Set:
             self.points = points.points.copy()
             return
 
-        assert len(points) % 2 == 0
+        if len(points) % 2:
+            raise ValueError('Set needs an even number of points, got %d' %
+                             len(points))
         self.points = out = []
         it = iter(points)
         for p0, p1 in sorted(zip(it, it)):

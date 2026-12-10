@@ -195,7 +195,6 @@ class TestSet(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     Set(points + [p0, p1])
 
-    @unittest.expectedFailure
     def test_constructor_odd(self):
         for points in ([1], [1, 2, 3], (0, 1, 2, 3, 4)):
             with self.assertRaises(ValueError):
