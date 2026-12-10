@@ -10,7 +10,7 @@ class TestSet(unittest.TestCase):
         self.assertEqual(s.points, [])
 
         s = Set([10, 20])
-        self.assertTrue(s.points, [10, 20])
+        self.assertEqual(s.points, [10, 20])
 
         s = Set([10, 20,
                  0,  1])
