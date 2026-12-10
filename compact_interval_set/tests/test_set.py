@@ -78,7 +78,6 @@ class TestSet(unittest.TestCase):
                  5,         10])
         self.assertEqual(s.points, [-math.inf, math.inf])
 
-    @unittest.expectedFailure
     def test_insert_empty(self):
         s = Set()
         s.insert(5, 5)
@@ -96,7 +95,6 @@ class TestSet(unittest.TestCase):
             s.insert(p, p)
             self.assertEqual(s.points, [0, 10, 20, 30])
 
-    @unittest.expectedFailure
     def test_constructor_empty(self):
         self.assertEqual(Set([5, 5]).points, [])
         self.assertEqual(Set([5, 5]), Set())
@@ -109,7 +107,6 @@ class TestSet(unittest.TestCase):
                  1, 2])
         self.assertEqual(s.points, [1, 2])
 
-    @unittest.expectedFailure
     def test_union_empty(self):
         s = Set([5, 5]) | Set([1, 2])
         self.assertEqual(s.points, [1, 2])
@@ -120,7 +117,6 @@ class TestSet(unittest.TestCase):
         s = Set([5, 5]) | Set([5, 5])
         self.assertEqual(s.points, [])
 
-    @unittest.expectedFailure
     def test_insert_reversed(self):
         s = Set()
         with self.assertRaises(ValueError):

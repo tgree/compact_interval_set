@@ -91,6 +91,12 @@ class Set:
         return self & ~B
 
     def insert(self, p0, p1):
+        if p0 >= p1:
+            if p0 == p1:
+                return
+            raise ValueError('Interval [%r, %r) has start after end' %
+                             (p0, p1))
+
         i0 = bisect.bisect_left(self.points, p0)
         i1 = bisect.bisect_right(self.points, p1)
         self.points[i0:i1] = (p0, p1)[i0 % 2:2 - (i1 % 2)]
