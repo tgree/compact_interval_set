@@ -1,5 +1,5 @@
 PKG := compact_interval_set
-PKG_VERS := 1.0.0
+PKG_VERS := 1.1.0
 PKG_DEPS := \
 	setup.cfg \
 	$(PKG)/*.py
