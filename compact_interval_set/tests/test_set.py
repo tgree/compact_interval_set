@@ -259,6 +259,82 @@ class TestSet(unittest.TestCase):
             b  = random_points(rng, rng.randint(0, 8), hi)
             self.assertUnion(a, b, canonical(covered(a) | covered(b)))
 
+    def assertIntersection(self, a, b, expected):
+        '''
+        Checks that the intersection of the points lists a and b is expected,
+        in both orders.
+        '''
+        A, B = Set(a), Set(b)
+        self.assertEqual((A & B).points, expected, msg=(a, b))
+        self.assertEqual((B & A).points, expected, msg=(a, b))
+
+    def assertDifference(self, a, b, expected):
+        '''
+        Checks that the points list a minus the points list b is expected.
+        '''
+        A, B = Set(a), Set(b)
+        self.assertEqual((A - B).points, expected, msg=(a, b))
+
+    def test_intersection_edges(self):
+        inf = math.inf
+        self.assertIntersection([0, 10], [10, 20], [])
+        self.assertIntersection([0, 10], [5, 20], [5, 10])
+        self.assertIntersection([0, 10], [], [])
+        self.assertIntersection([-inf, 0], [-inf, inf], [-inf, 0])
+        self.assertIntersection([-inf, inf], [5, 6], [5, 6])
+        self.assertIntersection([-inf, 0, 10, inf], [-inf, 5, 7, inf],
+                                [-inf, 0, 10, inf])
+        self.assertIntersection([0,  10,
+                                 20, 30,
+                                 40, 50,
+                                 60, 70,
+                                 80, 90], [25, 65],
+                                [25, 30, 40, 50, 60, 65])
+        self.assertIntersection([0,  10,
+                                 20, 30,
+                                 40, 50,
+                                 60, 70,
+                                 80, 90], [10, 20,
+                                           30, 40,
+                                           90, 95],
+                                [])
+
+    def test_difference_edges(self):
+        inf = math.inf
+        self.assertDifference([0, 10], [10, 20], [0, 10])
+        self.assertDifference([0, 10], [5, 20], [0, 5])
+        self.assertDifference([0, 10], [2, 4], [0, 2, 4, 10])
+        self.assertDifference([0, 10], [0, 10], [])
+        self.assertDifference([0, 10], [], [0, 10])
+        self.assertDifference([], [0, 10], [])
+        self.assertDifference([-inf, inf], [5, 6], [-inf, 5, 6, inf])
+        self.assertDifference([-inf, inf], [-inf, 5], [5, inf])
+        self.assertDifference([-inf, 0], [-inf, inf], [])
+        self.assertDifference([0, 10], [-inf, 2, 8, inf], [2, 8])
+        self.assertDifference([0,  10,
+                               20, 30,
+                               40, 50,
+                               60, 70,
+                               80, 90], [25, 65],
+                              [0, 10, 20, 25, 65, 70, 80, 90])
+        self.assertDifference([25, 65], [0,  10,
+                                         20, 30,
+                                         40, 50,
+                                         60, 70,
+                                         80, 90],
+                              [30, 40, 50, 60])
+
+    def test_intersection_difference_random(self):
+        rng = random.Random(3)
+        for _ in range(1000):
+            hi = rng.choice((10, 30, 100))
+            a  = random_points(rng, rng.randint(0, 8), hi)
+            b  = random_points(rng, rng.randint(0, 8), hi)
+            self.assertIntersection(a, b,
+                                    canonical(covered(a) & covered(b)))
+            self.assertDifference(a, b, canonical(covered(a) - covered(b)))
+            self.assertDifference(b, a, canonical(covered(b) - covered(a)))
+
     def test_complement(self):
         s0 = Set()
         s1 = Set([-math.inf, math.inf])
