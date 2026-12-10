@@ -203,6 +203,46 @@ class TestSet(unittest.TestCase):
             with self.assertRaises(ValueError):
                 Set(points)
 
+    def test_from_interval(self):
+        inf = math.inf
+        for p0, p1 in ((0, 10), (-inf, 0), (5, inf), (-inf, inf), (0.5, 0.75)):
+            s = Set.from_interval(p0, p1)
+            self.assertIsInstance(s, Set)
+            self.assertEqual(s.points, [p0, p1])
+        self.assertEqual(Set.from_interval(5, 5).points, [])
+        for p0, p1 in ((10, 0), (math.nan, 1), (0, math.nan)):
+            with self.assertRaises(ValueError):
+                Set.from_interval(p0, p1)
+
+    def test_from_intervals(self):
+        s = Set.from_intervals([20, 30,
+                                0,  10,
+                                10, 15,
+                                5,  5,
+                                25, 40])
+        self.assertEqual(s.points, [0, 15, 20, 40])
+        self.assertEqual(Set.from_intervals([]).points, [])
+        self.assertEqual(Set.from_intervals((1, 2)).points, [1, 2])
+        for points in ([1], [10, 5], [math.nan, 1]):
+            with self.assertRaises(ValueError):
+                Set.from_intervals(points)
+
+    def test_from_sorted_intervals(self):
+        points = [0, 10, 20, 30]
+        s = Set.from_sorted_intervals(points)
+        self.assertEqual(s.points, [0, 10, 20, 30])
+        self.assertEqual(Set.from_sorted_intervals([]).points, [])
+
+    def test_copy(self):
+        A = Set([0,  10,
+                 20, 30])
+        for B in (A.copy(), Set.copy(A)):
+            self.assertEqual(B, A)
+            self.assertIsNot(B.points, A.points)
+            B.insert(40, 50)
+            self.assertEqual(A.points, [0, 10, 20, 30])
+        self.assertEqual(Set().copy().points, [])
+
     def test_constructor_random(self):
         rng = random.Random(1)
         for _ in range(1000):

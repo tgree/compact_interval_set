@@ -139,6 +139,44 @@ class Set:
             else:
                 out += (p0, p1)
 
+    @staticmethod
+    def from_interval(p0, p1):
+        '''
+        Returns a Set holding the interval [p0, p1), which is empty if
+        p0 == p1.  Raises ValueError if p0 > p1 or either is NaN.
+        '''
+        if not p0 < p1:
+            if p0 == p1:
+                return Set()
+            raise invalid_interval_error(p0, p1)
+        return Set([p0, p1])
+
+    @staticmethod
+    def from_intervals(points):
+        '''
+        Returns a Set holding the intervals in points, a flat sequence of
+        [start, end) pairs in any order, which may overlap, touch or be
+        empty.  Raises ValueError for an odd number of points, or a reversed
+        or NaN interval.  Takes O(n log n) time.
+        '''
+        return Set(points)
+
+    @staticmethod
+    def from_sorted_intervals(points):
+        '''
+        Returns a Set holding points, a flat list of [start, end) pairs
+        already in a Set's form: sorted, each interval non-empty and apart
+        from the next.
+        '''
+        return Set(points)
+
+    def copy(self):
+        '''
+        Returns a copy of the Set, as a plain Set.  A subclass that holds
+        more than the points should override this.
+        '''
+        return Set(self)
+
     def __repr__(self):
         return 'Set(%s)' % self.points
 
