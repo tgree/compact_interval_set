@@ -3,6 +3,7 @@ import random
 import unittest
 
 from .. import Set
+from ..compact_interval_set import union_merge
 
 
 def random_points(rng, n, hi):
@@ -198,28 +199,48 @@ class TestSet(unittest.TestCase):
         B.insert(40, 50)
         self.assertEqual(A.points, [0, 10, 20, 30])
 
+    def assertUnion(self, a, b, expected):
+        '''
+        Checks that the union of the points lists a and b is expected, both
+        through | and through union_merge(), in both orders.
+        '''
+        A, B = Set(a), Set(b)
+        self.assertEqual((A | B).points, expected, msg=(a, b))
+        self.assertEqual((B | A).points, expected, msg=(a, b))
+        self.assertEqual(union_merge(A.points, B.points), expected,
+                         msg=(a, b))
+        self.assertEqual(union_merge(B.points, A.points), expected,
+                         msg=(a, b))
+
     def test_union(self):
-        s = Set([0, 2,
-                 4, 6,
-                 8, 10]) | Set([1, 5,
-                                6, 9])
-        self.assertEqual(s.points, [0, 10])
-
-        s = Set([0, 1,
-                 4, 5]) | Set([2, 3,
-                               6, 7])
-        self.assertEqual(s.points, [0, 1, 2, 3, 4, 5, 6, 7])
-
-        self.assertEqual((Set([0, 1]) | Set([1, 2])).points, [0, 2])
-        self.assertEqual((Set([0, 10]) | Set([0, 5])).points, [0, 10])
-        self.assertEqual((Set([0, 5]) | Set([0, 10])).points, [0, 10])
-
-        s = Set([-math.inf, 0]) | Set([0, math.inf])
-        self.assertEqual(s.points, [-math.inf, math.inf])
-
-        s = Set([-math.inf, 0,
-                 10,        math.inf]) | Set([5, 6])
-        self.assertEqual(s.points, [-math.inf, 0, 5, 6, 10, math.inf])
+        self.assertUnion([0, 2,
+                          4, 6,
+                          8, 10], [1, 5,
+                                   6, 9], [0, 10])
+        self.assertUnion([0, 1,
+                          4, 5], [2, 3,
+                                  6, 7], [0, 1, 2, 3, 4, 5, 6, 7])
+        self.assertUnion([0, 1], [1, 2], [0, 2])
+        self.assertUnion([0, 10], [0, 5], [0, 10])
+        self.assertUnion([0, 10], [], [0, 10])
+        self.assertUnion([], [], [])
+        self.assertUnion([-math.inf, 0], [0, math.inf],
+                         [-math.inf, math.inf])
+        self.assertUnion([-math.inf, 0,
+                          10,        math.inf], [5, 6],
+                         [-math.inf, 0, 5, 6, 10, math.inf])
+        self.assertUnion([0,  10,
+                          20, 30,
+                          40, 50,
+                          60, 70,
+                          80, 90], [95, 99],
+                         [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 99])
+        self.assertUnion([0,  10,
+                          20, 30,
+                          40, 50,
+                          60, 70,
+                          80, 90], [45, 65],
+                         [0, 10, 20, 30, 40, 70, 80, 90])
 
         A = Set([0,  10,
                  20, 30])
@@ -228,8 +249,6 @@ class TestSet(unittest.TestCase):
         self.assertEqual(s.points, [0, 30])
         self.assertEqual(A.points, [0, 10, 20, 30])
         self.assertEqual(B.points, [5, 25])
-        self.assertEqual(A | Set(), A)
-        self.assertEqual(Set() | A, A)
         self.assertEqual(A | A, A)
 
     def test_union_random(self):
@@ -238,11 +257,7 @@ class TestSet(unittest.TestCase):
             hi = rng.choice((10, 30, 100))
             a  = random_points(rng, rng.randint(0, 8), hi)
             b  = random_points(rng, rng.randint(0, 8), hi)
-            expected = canonical(covered(a) | covered(b))
-            self.assertEqual((Set(a) | Set(b)).points, expected,
-                             msg=(a, b))
-            self.assertEqual((Set(b) | Set(a)).points, expected,
-                             msg=(a, b))
+            self.assertUnion(a, b, canonical(covered(a) | covered(b)))
 
     def test_complement(self):
         s0 = Set()

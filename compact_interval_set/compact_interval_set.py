@@ -7,6 +7,53 @@ def reversed_interval_error(p0, p1):
     return ValueError('Interval [%r, %r) has start after end' % (p0, p1))
 
 
+# __or__ uses union_merge() when one operand has more than this many times as
+# many intervals as the other; otherwise it sorts and coalesces both.
+UNION_MERGE_RATIO = 5
+
+
+def union_merge(a, b):
+    '''
+    Returns the points list of the union of the sorted, coalesced points lists
+    a and b.  The cost is O(k log n) plus copying, where k is the number of
+    times the merge switches between a and b, so it wins when one list is much
+    shorter than the other.
+    '''
+    # bisect finds whole runs of intervals in one list that lie strictly
+    # before the next interval of the other, and they are copied as a slice.
+    # Each pass of the loop starts with out[-1] < a[i] and out[-1] < b[j].
+    i = j = 0
+    out = []
+    while i < len(a) and j < len(b):
+        if b[j] < a[i]:
+            a, b, i, j = b, a, j, i
+
+        # a[i] <= b[j].  Copy a's intervals that end before b[j].
+        k = bisect.bisect_left(a, b[j], i)
+        if k % 2 == 0 and k > i:
+            out += a[i:k]
+            i = k
+            continue
+
+        # b[j] is in or touches a's interval starting at a[c]; copy the
+        # intervals before it and absorb whatever overlaps.
+        c = k - 1 if k % 2 else k
+        out += a[i:c]
+        s, e = a[c], a[c + 1]
+        i = c + 2
+        while True:
+            k = bisect.bisect_right(b, e, j)
+            if k % 2 == 0:
+                j = k
+                break
+            e = b[k]
+            a, b, i, j = b, a, k + 1, i
+        out += (s, e)
+
+    out += a[i:] if i < len(a) else b[j:]
+    return out
+
+
 class Set:
     '''
     Class containing points defined by [start, end) intervals.  Like any set, a
@@ -67,7 +114,15 @@ class Set:
     def __or__(self, B):
         if not isinstance(B, Set):
             return NotImplemented
-        return Set(self.points + B.points)
+
+        a, b = self.points, B.points
+        n, m = len(a), len(b)
+        if n <= UNION_MERGE_RATIO * m and m <= UNION_MERGE_RATIO * n:
+            return Set(a + b)
+
+        r = Set()
+        r.points = union_merge(a, b)
+        return r
 
     def __and__(self, B):
         if not isinstance(B, Set):
