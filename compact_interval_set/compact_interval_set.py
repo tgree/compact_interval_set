@@ -195,6 +195,15 @@ class Set:
         return s
 
     def __sub__(self, B):
+        if not isinstance(B, Set):
+            return NotImplemented
+
+        # When B is the large one, clip against ~B without building it.
+        if len(B.points) > INTERSECT_CLIP_RATIO * len(self.points):
+            s = Set()
+            s.points = intersect_clip(B.points, self.points, invert=True)
+            return s
+
         return self & ~B
 
     def insert(self, p0, p1):

@@ -274,10 +274,13 @@ class TestSet(unittest.TestCase):
 
     def assertDifference(self, a, b, expected):
         '''
-        Checks that the points list a minus the points list b is expected.
+        Checks that the points list a minus the points list b is expected,
+        both through - and through intersect_clip().
         '''
         A, B = Set(a), Set(b)
         self.assertEqual((A - B).points, expected, msg=(a, b))
+        self.assertEqual(intersect_clip(B.points, A.points, invert=True),
+                         expected, msg=(a, b))
 
     def test_intersection_edges(self):
         inf = math.inf
