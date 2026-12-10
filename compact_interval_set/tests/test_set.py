@@ -57,70 +57,70 @@ class TestSet(unittest.TestCase):
         s = Set([10, 20])
         self.assertEqual(s.points, [10, 20])
 
-        s = Set([10, 20,
-                 0,  1])
+        s = Set.from_intervals([10, 20,
+                                0,  1])
         self.assertEqual(s.points, [0, 1, 10, 20])
 
-        s = Set([10, 20,
-                 0,  10])
+        s = Set.from_intervals([10, 20,
+                                0,  10])
         self.assertEqual(s.points, [0, 20])
 
-        s = Set([10, 20,
-                 0,  15])
+        s = Set.from_intervals([10, 20,
+                                0,  15])
         self.assertEqual(s.points, [0, 20])
 
-        s = Set([10, 20,
-                 10, 15])
+        s = Set.from_intervals([10, 20,
+                                10, 15])
         self.assertEqual(s.points, [10, 20])
 
-        s = Set([10, 20,
-                 10, 20])
+        s = Set.from_intervals([10, 20,
+                                10, 20])
         self.assertEqual(s.points, [10, 20])
 
-        s = Set([10, 20,
-                 10, 25])
+        s = Set.from_intervals([10, 20,
+                                10, 25])
         self.assertEqual(s.points, [10, 25])
 
-        s = Set([10, 20,
-                 15, 25])
+        s = Set.from_intervals([10, 20,
+                                15, 25])
         self.assertEqual(s.points, [10, 25])
 
-        s = Set([10, 20,
-                 20, 25])
+        s = Set.from_intervals([10, 20,
+                                20, 25])
         self.assertEqual(s.points, [10, 25])
 
         s = Set([10, 20,
                  21, 25])
         self.assertEqual(s.points, [10, 20, 21, 25])
 
-        s = Set([10, 20,
-                 5,  25])
+        s = Set.from_intervals([10, 20,
+                                5,  25])
         self.assertEqual(s.points, [5, 25])
 
-        s = Set([10,        20,
-                 -math.inf, 30])
+        s = Set.from_intervals([10,        20,
+                                -math.inf, 30])
         self.assertEqual(s.points, [-math.inf, 30])
 
-        s = Set([10, 20,
-                 0,  math.inf])
+        s = Set.from_intervals([10, 20,
+                                0,  math.inf])
         self.assertEqual(s.points, [0, math.inf])
 
-        s = Set([10, 20,
-                 -math.inf,  math.inf])
+        s = Set.from_intervals([10, 20,
+                                -math.inf,  math.inf])
         self.assertEqual(s.points, [-math.inf, math.inf])
 
-        s = Set([0,   math.inf,
-                 -10, -5,
-                 25,  math.inf])
+        s = Set.from_intervals([0,   math.inf,
+                                -10, -5,
+                                25,  math.inf])
         self.assertEqual(s.points, [-10, -5, 0, math.inf])
 
-        s = Set([-math.inf, 0,
-                 5,         10,
-                 -math.inf, -15])
+        s = Set.from_intervals([-math.inf, 0,
+                                5,         10,
+                                -math.inf, -15])
         self.assertEqual(s.points, [-math.inf, 0, 5, 10])
 
-        s = Set([-math.inf, math.inf,
-                 5,         10])
+        s = Set.from_intervals([-math.inf, math.inf,
+                                5,         10])
         self.assertEqual(s.points, [-math.inf, math.inf])
 
     def test_insert_empty(self):
@@ -140,26 +140,26 @@ class TestSet(unittest.TestCase):
             s.insert(p, p)
             self.assertEqual(s.points, [0, 10, 20, 30])
 
-    def test_constructor_empty(self):
-        self.assertEqual(Set([5, 5]).points, [])
-        self.assertEqual(Set([5, 5]), Set())
+    def test_from_intervals_empty(self):
+        self.assertEqual(Set.from_intervals([5, 5]).points, [])
+        self.assertEqual(Set.from_intervals([5, 5]), Set())
 
-        s = Set([0,  10,
-                 20, 20])
+        s = Set.from_intervals([0,  10,
+                                20, 20])
         self.assertEqual(s.points, [0, 10])
 
-        s = Set([5, 5,
-                 1, 2])
+        s = Set.from_intervals([5, 5,
+                                1, 2])
         self.assertEqual(s.points, [1, 2])
 
     def test_union_empty(self):
-        s = Set([5, 5]) | Set([1, 2])
+        s = Set.from_intervals([5, 5]) | Set.from_intervals([1, 2])
         self.assertEqual(s.points, [1, 2])
 
-        s = Set([1, 2]) | Set([5, 5])
+        s = Set.from_intervals([1, 2]) | Set.from_intervals([5, 5])
         self.assertEqual(s.points, [1, 2])
 
-        s = Set([5, 5]) | Set([5, 5])
+        s = Set.from_intervals([5, 5]) | Set.from_intervals([5, 5])
         self.assertEqual(s.points, [])
 
     def test_insert_reversed(self):
@@ -179,11 +179,11 @@ class TestSet(unittest.TestCase):
         self.assertEqual(s.points, [0, 20])
 
         with self.assertRaises(ValueError):
-            Set([10, 5])
+            Set.from_intervals([10, 5])
 
         with self.assertRaises(ValueError):
-            Set([0,  10,
-                 30, 20])
+            Set.from_intervals([0,  10,
+                                30, 20])
 
     def test_insert_nan(self):
         nan = math.nan
@@ -196,36 +196,75 @@ class TestSet(unittest.TestCase):
                 self.assertEqual(s.points, points)
 
                 with self.assertRaises(ValueError):
-                    Set(points + [p0, p1])
+                    Set.from_intervals(points + [p0, p1])
 
-    def test_constructor_odd(self):
+    def test_from_intervals_odd(self):
         for points in ([1], [1, 2, 3], (0, 1, 2, 3, 4)):
             with self.assertRaises(ValueError):
-                Set(points)
+                Set.from_intervals(points)
 
-    def test_constructor_random(self):
+    def test_constructor(self):
+        # Set(points) takes the list over as it is.
+        points = [0, 10, 20, 30]
+        s = Set(points)
+        self.assertIs(s.points, points)
+        self.assertEqual(Set().points, [])
+        self.assertIsNot(Set().points, Set().points)
+
+    def test_from_interval(self):
+        inf = math.inf
+        for p0, p1 in ((0, 10), (-inf, 0), (5, inf), (-inf, inf), (0.5, 0.75)):
+            s = Set.from_interval(p0, p1)
+            self.assertIsInstance(s, Set)
+            self.assertEqual(s.points, [p0, p1])
+        self.assertEqual(Set.from_interval(5, 5).points, [])
+        for p0, p1 in ((10, 0), (math.nan, 1), (0, math.nan)):
+            with self.assertRaises(ValueError):
+                Set.from_interval(p0, p1)
+
+    def test_from_intervals(self):
+        s = Set.from_intervals([20, 30,
+                                0,  10,
+                                10, 15,
+                                5,  5,
+                                25, 40])
+        self.assertEqual(s.points, [0, 15, 20, 40])
+        self.assertEqual(Set.from_intervals([]).points, [])
+        self.assertEqual(Set.from_intervals((1, 2)).points, [1, 2])
+        for points in ([1], [10, 5], [math.nan, 1]):
+            with self.assertRaises(ValueError):
+                Set.from_intervals(points)
+
+    def test_from_sorted_intervals(self):
+        points = [0, 10, 20, 30]
+        s = Set.from_sorted_intervals(points)
+        self.assertEqual(s.points, [0, 10, 20, 30])
+        self.assertEqual(Set.from_sorted_intervals([]).points, [])
+
+    def test_copy(self):
+        A = Set([0,  10,
+                 20, 30])
+        for B in (A.copy(), Set.copy(A)):
+            self.assertEqual(B, A)
+            self.assertIsNot(B.points, A.points)
+            B.insert(40, 50)
+            self.assertEqual(A.points, [0, 10, 20, 30])
+        self.assertEqual(Set().copy().points, [])
+
+    def test_from_intervals_random(self):
         rng = random.Random(1)
         for _ in range(1000):
             points = random_points(rng, rng.randint(0, 8),
                                    rng.choice((10, 30, 100)))
-            self.assertEqual(Set(points).points, canonical(covered(points)),
-                             msg=points)
-
-    def test_constructor_copy(self):
-        A = Set([0,  10,
-                 20, 30])
-        B = Set(A)
-        self.assertEqual(B, A)
-        self.assertIsNot(B.points, A.points)
-        B.insert(40, 50)
-        self.assertEqual(A.points, [0, 10, 20, 30])
+            self.assertEqual(Set.from_intervals(points).points,
+                             canonical(covered(points)), msg=points)
 
     def assertUnion(self, a, b, expected):
         '''
         Checks that the union of the points lists a and b is expected, both
         through | and through union_merge(), in both orders.
         '''
-        A, B = Set(a), Set(b)
+        A, B = Set.from_intervals(a), Set.from_intervals(b)
         self.assertEqual((A | B).points, expected, msg=(a, b))
         self.assertEqual((B | A).points, expected, msg=(a, b))
         self.assertEqual(union_merge(A.points, B.points), expected,
@@ -285,7 +324,7 @@ class TestSet(unittest.TestCase):
         Checks that the intersection of the points lists a and b is expected,
         both through & and through intersect_clip(), in both orders.
         '''
-        A, B = Set(a), Set(b)
+        A, B = Set.from_intervals(a), Set.from_intervals(b)
         self.assertEqual((A & B).points, expected, msg=(a, b))
         self.assertEqual((B & A).points, expected, msg=(a, b))
         self.assertEqual(intersect_clip(A.points, B.points), expected,
@@ -298,7 +337,7 @@ class TestSet(unittest.TestCase):
         Checks that the points list a minus the points list b is expected,
         both through - and through intersect_clip().
         '''
-        A, B = Set(a), Set(b)
+        A, B = Set.from_intervals(a), Set.from_intervals(b)
         self.assertEqual((A - B).points, expected, msg=(a, b))
         self.assertEqual(intersect_clip(B.points, A.points, invert=True),
                          expected, msg=(a, b))
@@ -416,7 +455,7 @@ class TestSet(unittest.TestCase):
                 points[0] = -math.inf
             if points and rng.random() < 0.5:
                 points[-1] = math.inf
-            A = Set(points)
+            A = Set.from_intervals(points)
             self.assertEqual(~~A, A, msg=points)
             self.assertEqual((A & ~A).points, [], msg=points)
             self.assertEqual(A | ~A, full, msg=points)
@@ -459,12 +498,12 @@ class TestSet(unittest.TestCase):
                   100, 110,
                   200, 210,
                   ])
-        s2 = Set([10, 15,     # No overlap.
-                  19, 31,     # Full overlap.
-                  45, 48,     # Split.
-                  65, 75,     # Back overlap.
-                  75, 85,     # Front overlap.
-                  ])
+        s2 = Set.from_intervals([10, 15,     # No overlap.
+                                 19, 31,     # Full overlap.
+                                 45, 48,     # Split.
+                                 65, 75,     # Back overlap.
+                                 75, 85,     # Front overlap.
+                                 ])
         s3 = Set([20, 30,
                   45, 48,
                   65, 70,
@@ -565,6 +604,37 @@ class TestSet(unittest.TestCase):
                        [-math.inf, math.inf],
                        [-math.inf, 0, 10, 20, 30, math.inf]):
             self.assertNotIn(math.nan, Set(points), msg=points)
+
+    def test_covers(self):
+        inf = math.inf
+        s = Set([-inf, 0,
+                 10,   20,
+                 30,   inf])
+        for p0, p1 in ((-inf, 0), (-inf, -inf), (-5, 0), (10, 20), (12, 15),
+                       (10, 11), (30, inf), (40, inf), (inf, inf), (5, 5),
+                       (15, 15), (35, 36)):
+            self.assertTrue(s.covers(p0, p1), msg=(p0, p1))
+        for p0, p1 in ((-inf, 1), (-1, 10), (0, 1), (5, 15), (9, 11),
+                       (15, 21), (20, 30), (25, 35), (-inf, inf)):
+            self.assertFalse(s.covers(p0, p1), msg=(p0, p1))
+        self.assertTrue(Set().covers(5, 5))
+        self.assertFalse(Set().covers(0, 1))
+        self.assertTrue(Set([-inf, inf]).covers(-inf, inf))
+        with self.assertRaises(ValueError):
+            s.covers(20, 10)
+        with self.assertRaises(ValueError):
+            s.covers(math.nan, 1)
+
+    def test_covers_random(self):
+        rng = random.Random(5)
+        for _ in range(1000):
+            points = random_points(rng, rng.randint(0, 6), 30)
+            s      = Set.from_intervals(points)
+            ints   = covered(points)
+            p0     = rng.randint(0, 31)
+            p1     = rng.randint(p0, 31)
+            self.assertEqual(s.covers(p0, p1),
+                             set(range(p0, p1)) <= ints, msg=(points, p0, p1))
 
     def test_iter(self):
         s1 = Set([-math.inf, -10,

@@ -117,16 +117,40 @@ class Set:
         A & B   - the intersection of A and B; all elements in both A and B
         A - B   - the difference of A and B; all elements in A but not B
         ~A      - the complement of A; all elements not in A
-    '''
-    def __init__(self, points=()):
-        if isinstance(points, Set):
-            self.points = points.points.copy()
-            return
 
+    A Set keeps its intervals in points, a flat sorted list of their start
+    and end points, in which each interval is non-empty and apart from the
+    next.  Set(points) takes over such a list as it is, without checking or
+    copying it; the from_*() builders make Sets from other input, and
+    copy() copies one.
+    '''
+    def __init__(self, points=None):
+        self.points = [] if points is None else points
+
+    @staticmethod
+    def from_interval(p0, p1):
+        '''
+        Returns a Set holding the interval [p0, p1), which is empty if
+        p0 == p1.  Raises ValueError if p0 > p1 or either is NaN.
+        '''
+        if not p0 < p1:
+            if p0 == p1:
+                return Set()
+            raise invalid_interval_error(p0, p1)
+        return Set([p0, p1])
+
+    @staticmethod
+    def from_intervals(points):
+        '''
+        Returns a Set holding the intervals in points, a flat sequence of
+        [start, end) pairs in any order, which may overlap, touch or be
+        empty.  Raises ValueError for an odd number of points, or a reversed
+        or NaN interval.  Takes O(n log n) time.
+        '''
         if len(points) % 2:
             raise ValueError('Set needs an even number of points, got %d' %
                              len(points))
-        self.points = out = []
+        out = []
         it = iter(points)
         for p0, p1 in sorted(zip(it, it)):
             if not p0 < p1:
@@ -138,6 +162,23 @@ class Set:
                     out[-1] = p1
             else:
                 out += (p0, p1)
+        return Set(out)
+
+    @staticmethod
+    def from_sorted_intervals(points):
+        '''
+        Returns a Set holding points, a flat list of [start, end) pairs
+        already in a Set's form: sorted, each interval non-empty and apart
+        from the next.  The Set takes over the list, as Set(points) does.
+        '''
+        return Set(points)
+
+    def copy(self):
+        '''
+        Returns a copy of the Set, as a plain Set.  A subclass that holds
+        more than the points should override this.
+        '''
+        return Set(self.points.copy())
 
     def __repr__(self):
         return 'Set(%s)' % self.points
@@ -169,24 +210,19 @@ class Set:
         a, b = self.points, B.points
         n, m = len(a), len(b)
         if n <= UNION_MERGE_RATIO * m and m <= UNION_MERGE_RATIO * n:
-            return Set(a + b)
+            return Set.from_intervals(a + b)
 
-        r = Set()
-        r.points = union_merge(a, b)
-        return r
+        return Set(union_merge(a, b))
 
     def __and__(self, B):
         if not isinstance(B, Set):
             return NotImplemented
 
-        s = Set()
         a, b = self.points, B.points
         if len(a) > INTERSECT_CLIP_RATIO * len(b):
-            s.points = intersect_clip(a, b)
-            return s
+            return Set(intersect_clip(a, b))
         if len(b) > INTERSECT_CLIP_RATIO * len(a):
-            s.points = intersect_clip(b, a)
-            return s
+            return Set(intersect_clip(b, a))
 
         # Walk both lists, keeping the overlap of the current two intervals
         # and moving past whichever ends first.
@@ -208,8 +244,7 @@ class Set:
                     out += (start, e1)
                 j += 2
 
-        s.points = out
-        return s
+        return Set(out)
 
     def __invert__(self):
         p = self.points
@@ -218,13 +253,12 @@ class Set:
 
         # The complement has the same points, with -inf and inf added at the
         # ends, or removed where they are already there.
-        s = Set()
-        s.points = out = p[1:] if p[0] == -math.inf else [-math.inf] + p
+        out = p[1:] if p[0] == -math.inf else [-math.inf] + p
         if out[-1] == math.inf:
             out.pop()
         else:
             out.append(math.inf)
-        return s
+        return Set(out)
 
     def __sub__(self, B):
         if not isinstance(B, Set):
@@ -232,11 +266,24 @@ class Set:
 
         # When B is the large one, clip against ~B without building it.
         if len(B.points) > INTERSECT_CLIP_RATIO * len(self.points):
-            s = Set()
-            s.points = intersect_clip(B.points, self.points, invert=True)
-            return s
+            return Set(intersect_clip(B.points, self.points, invert=True))
 
         return self & ~B
+
+    def covers(self, p0, p1):
+        '''
+        Returns True if every point of the interval [p0, p1) is in the Set,
+        which an empty interval always is.  Takes O(log N) time.
+        '''
+        if not p0 < p1:
+            if p0 == p1:
+                return True
+            raise invalid_interval_error(p0, p1)
+
+        # p0 must be inside an interval (an odd index), which must reach p1.
+        P = self.points
+        i = bisect.bisect_right(P, p0)
+        return i % 2 == 1 and P[i] >= p1
 
     def insert(self, p0, p1):
         if not p0 < p1:
