@@ -382,6 +382,26 @@ class TestSet(unittest.TestCase):
         self.assertEqual(~s6, s7)
         self.assertEqual(s6, ~s7)
 
+        s8 = ~s2
+        s8.insert(0, 50)
+        self.assertEqual(s2.points, [0, 10, 20, 30, 40, 50])
+
+    def test_complement_random(self):
+        rng    = random.Random(4)
+        full   = Set([-math.inf, math.inf])
+        for _ in range(1000):
+            points = random_points(rng, rng.randint(0, 8), 30)
+            if points and rng.random() < 0.5:
+                points[0] = -math.inf
+            if points and rng.random() < 0.5:
+                points[-1] = math.inf
+            A = Set(points)
+            self.assertEqual(~~A, A, msg=points)
+            self.assertEqual((A & ~A).points, [], msg=points)
+            self.assertEqual(A | ~A, full, msg=points)
+            for p in (-math.inf, -1, 0, 5, 15, 30, 31, math.inf):
+                self.assertNotEqual(p in A, p in ~A, msg=(points, p))
+
     def test_difference(self):
         s0 = Set()
         s1 = Set([0,   10,
@@ -531,6 +551,8 @@ class TestSet(unittest.TestCase):
               ]
         for e1, e2 in zip(s1, i1):
             self.assertEqual(e1, e2)
+        self.assertEqual(list(s1), i1)
+        self.assertEqual(list(Set()), [])
 
     def test_subscript(self):
         s1 = Set([-math.inf, -10,
