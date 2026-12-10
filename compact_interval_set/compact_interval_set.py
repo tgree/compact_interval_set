@@ -185,13 +185,18 @@ class Set:
         return s
 
     def __invert__(self):
-        if not self.points:
+        p = self.points
+        if not p:
             return Set([-math.inf, math.inf])
 
+        # The complement has the same points, with -inf and inf added at the
+        # ends, or removed where they are already there.
         s = Set()
-        L = [] if self.points[0] == -math.inf else [-math.inf, self.points[0]]
-        R = [] if self.points[-1] == math.inf else [self.points[-1], math.inf]
-        s.points = L + self.points[1:-1] + R
+        s.points = out = p[1:] if p[0] == -math.inf else [-math.inf] + p
+        if out[-1] == math.inf:
+            out.pop()
+        else:
+            out.append(math.inf)
         return s
 
     def __sub__(self, B):
